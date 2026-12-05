@@ -1,0 +1,17 @@
+.git
+.github
+.venv
+.tox
+.pytest_cache
+.ruff_cache
+.ty_cache
+.vscode
+.claude
+.DS_Store
+__pycache__
+*.py[oc]
+dist
+build
+tests
+docs
+test.py
