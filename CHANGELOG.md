@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.4.0...test-python-package-release-v0.5.0) (2026-12-05)
+
+
+### Features
+
+* **docker:** publish image to Docker Hub on release ([1c7ccec](https://github.com/wozniakos10/test_python_package_release/commit/1c7ccec3b0395be10c8678728b43eb94002ed239))
+* **docker:** publish image to Docker Hub on release ([75695c7](https://github.com/wozniakos10/test_python_package_release/commit/75695c78082df0888927b68f94b313db16ef8cfa))
+
 ## [0.4.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.3.2...test-python-package-release-v0.4.0) (2026-05-31)
 
 
