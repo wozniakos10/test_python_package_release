@@ -103,7 +103,27 @@ Release PR merged ──▶ release-please tags + creates GitHub Release
                           └─ publish.yml ──▶ uv build
                                             ──▶ TestPyPI (OIDC)
                                             ──▶ PyPI (OIDC, gated env)
+                          │
+                          └─ docker-publish.yml ──▶ Docker Hub
+                                                   (<version>, <major.minor>, sha-*)
 ```
+
+## Docker image
+
+Each GitHub Release also publishes a multi-arch image (amd64, arm64) to
+Docker Hub. To try it locally:
+
+```bash
+docker build -t test-python-package-release .
+docker run --rm test-python-package-release
+```
+
+Required repo configuration (Settings → Secrets and variables → Actions):
+
+- Variable `DOCKERHUB_USERNAME`: your Docker Hub username
+- Secret `DOCKERHUB_TOKEN`: a Docker Hub
+  [personal access token](https://app.docker.com/settings/personal-access-tokens)
+  with Read & Write scope
 
 ## First-time setup after cloning the template
 
