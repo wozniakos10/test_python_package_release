@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.5.0...test-python-package-release-v0.6.0) (2026-12-06)
+
+
+### Features
+
+* **docs:** publish API docs site to GitHub Pages ([5562c0a](https://github.com/wozniakos10/test_python_package_release/commit/5562c0a618a1da2a90087cfd7f84c5cfc3287e6a))
+
+
+### Bug Fixes
+
+* **docker:** correct repository URL in image label ([4ae50c2](https://github.com/wozniakos10/test_python_package_release/commit/4ae50c2ebc22b6aa303063ca6e35be04ac4a88da))
+
+
+### Documentation
+
+* add Google-style docstrings with doctests ([40970b9](https://github.com/wozniakos10/test_python_package_release/commit/40970b9b6bf515c720df30ba5f4573e6d4345f9b))
+
 ## [0.5.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.4.0...test-python-package-release-v0.5.0) (2026-12-05)
 
 
