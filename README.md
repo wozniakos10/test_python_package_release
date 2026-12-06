@@ -111,8 +111,9 @@ requires a PR and these status checks to be green before merging:
 
 ### Test coverage
 
-Coverage is measured on every `pytest` run: the flags live in
-`[tool.pytest.ini_options].addopts` in `pyproject.toml`. If total coverage
+Coverage (lines and branches) is measured on every `pytest` run: the flags
+live in `[tool.pytest.ini_options].addopts` in `pyproject.toml`, and branch
+coverage is enabled in `[tool.coverage.run]`. If total coverage
 drops below 70%, pytest exits with an error even when all tests pass, which
 fails the `test` jobs and blocks the merge.
 
