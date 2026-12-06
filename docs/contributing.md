@@ -17,6 +17,8 @@ A pull request can be merged into `main` only when these CI checks are green:
 | `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)` | Unit tests and doctests pass, total coverage is at least 70% |
 | `commitlint` | Every commit follows [Conventional Commits](https://www.conventionalcommits.org/) |
 | `docs` | The documentation builds in strict mode |
+| `build-package` | `uv build` succeeds, `twine check --strict` passes and the wheel imports |
+| `build-docker` | The Docker image builds and runs |
 
 ## Writing docstrings
 

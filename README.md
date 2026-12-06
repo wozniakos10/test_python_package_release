@@ -108,6 +108,8 @@ requires a PR and these status checks to be green before merging:
 | `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)` | Unit tests and doctests pass **and** total coverage is at least 70% |
 | `commitlint` | Every commit in the PR follows Conventional Commits |
 | `docs` | The documentation site builds in strict mode |
+| `build-package` | `uv build` succeeds, `twine check --strict` passes and the wheel imports |
+| `build-docker` | The Docker image builds and runs |
 
 ### Test coverage
 
@@ -169,7 +171,8 @@ deploys it to GitHub Pages when a release is published (or on manual run).
 ## Release flow
 
 ```
-PR opened ──▶ ci.yml (lint, ty, pytest + doctests matrix, commitlint)
+PR opened ──▶ ci.yml (lint, ty, pytest + doctests matrix, commitlint,
+                     package build, docker build)
          ──▶ docs.yml (strict docs build)
                 │
                 └─ optional: comment "@claude" ──▶ claude-review.yml
@@ -254,7 +257,8 @@ Required repo configuration (Settings → Secrets and variables → Actions):
    - **Require a pull request before merging** (required approvals can stay
      at 0 for a solo project)
    - **Require status checks to pass**, then Add checks: `lint`,
-     `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)`, `commitlint`, `docs`.
+     `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)`, `commitlint`, `docs`,
+     `build-package`, `build-docker`.
      A check appears in the search only after it has run at least once in
      the repo. "Require branches to be up to date" is optional and stricter.
    - Release PRs from release-please run the same checks (they are created
