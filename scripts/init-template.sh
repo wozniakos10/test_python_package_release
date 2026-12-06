@@ -166,6 +166,8 @@ EOF
 perl -0pi -e "s/## Usage\n.*?(?=\n## |\z)/## Usage\n\n\`\`\`python\nfrom $module import greet\n\ngreet(\"world\")  # 'Hello, world!'\n\`\`\`\n/s" \
   docs/getting-started.md
 
+perl -0pi -e 's/<!-- template-only -->.*?<!-- \/template-only -->\n//gs; s/\n{3,}/\n\n/g' AGENTS.md
+
 echo "==> Resetting version and changelog"
 perl -pi -e 's/^version = ".*"/version = "0.0.0"/' pyproject.toml
 printf '{\n  ".": "0.0.0"\n}\n' > .github/.release-please-manifest.json
@@ -177,7 +179,7 @@ if command -v uv >/dev/null; then
 fi
 
 git add -A -- src tests docs .github pyproject.toml uv.lock zensical.toml \
-  README.md LICENSE Dockerfile CHANGELOG.md
+  README.md LICENSE Dockerfile CHANGELOG.md AGENTS.md
 
 cat <<EOF
 
