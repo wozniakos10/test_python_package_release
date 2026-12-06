@@ -5,6 +5,9 @@ published to PyPI.
 
 **Documentation:** https://wozniakos10.github.io/test_python_package_release/
 
+> **Starting a new project from this template?** Go to
+> [Using this template](#using-this-template).
+
 ## Quick start
 
 ```bash
@@ -20,6 +23,7 @@ uv run pytest
 ├── src/                 # library code (src/ layout)
 ├── tests/               # pytest tests
 ├── docs/                # documentation pages (Markdown)
+├── scripts/             # init-template.sh: turn the template into your package
 ├── zensical.toml        # documentation site config
 ├── Dockerfile
 ├── pyproject.toml       # single source of truth: build, deps, ruff, pytest, tox
@@ -99,7 +103,7 @@ Enforced locally by `conventional-pre-commit` (commit-msg hook) and in CI by
 ## Quality gates
 
 Nothing lands on `main` without passing CI. A GitHub ruleset
-(`main-protection`, see [setup step 7](#first-time-setup-after-cloning-the-template))
+(`main-protection`, see [Configure GitHub and services](#3-configure-github-and-services))
 requires a PR and these status checks to be green before merging:
 
 | Check | What it enforces |
@@ -211,65 +215,117 @@ Required repo configuration (Settings → Secrets and variables → Actions):
   [personal access token](https://app.docker.com/settings/personal-access-tokens)
   with Read & Write scope
 
-## First-time setup after cloning the template
+## Using this template
 
-1. **Rename the package**: update `name` in `pyproject.toml`, the directory
-   under `src/`, and imports in `tests/`. Also update the `package-name` and
-   `extra-files` paths in `.github/release-please-config.json`.
+### 1. Create your repository
 
-2. **Workflow permissions**: Settings → Actions → General → Workflow
+On GitHub, click **Use this template** → **Create a new repository**, then
+clone it. (The button appears once the template repo has Settings → General →
+**Template repository** enabled. Without it, clone this repo and push it to a
+new one.)
+
+### 2. Run the init script
+
+From the repository root, on a clean working tree:
+
+```bash
+scripts/init-template.sh
+```
+
+It asks for the PyPI package name (kebab-case, e.g. `my-lib`), a one-line
+description, author name and email, and the GitHub `owner/repo` (defaults come
+from `git config` and the `origin` remote). All values can also be passed as
+flags, see `scripts/init-template.sh --help`. It then:
+
+- renames the package everywhere: `src/<module>/`, imports, `pyproject.toml`
+  (name, hatch packages, `--cov` target), `zensical.toml` (API Reference
+  modules), release-please config, workflows (Docker image name, wheel smoke
+  test), `Dockerfile` and the docs
+- points every GitHub, docs and PyPI link at your repository, and sets the
+  author in `pyproject.toml` and `LICENSE`
+- removes the example modules (`calculator`, `strings`), their tests and the
+  template's design notes (`docs/superpowers/`), and adds a minimal `core.py`
+  with a `greet()` function, a doctest and a unit test
+- resets the version to `0.0.0` (release-please makes your first release),
+  empties `CHANGELOG.md` and regenerates `uv.lock`
+
+The changes are staged, not committed. Check and commit them:
+
+```bash
+git status && git diff --cached
+uv sync --group dev && uv run pytest
+git commit -m "chore: initialize from template"
+```
+
+The script refuses to run twice or on uncommitted changes. You can delete it
+afterwards.
+
+### 3. Configure GitHub and services
+
+These settings live outside the code, so the script cannot make them. Below,
+`<package-name>` is the PyPI name you chose (the script already rewrote the
+examples in this section).
+
+1. **Workflow permissions**: Settings → Actions → General → Workflow
    permissions. Enable:
    - "Read and write permissions"
    - "Allow GitHub Actions to create and approve pull requests"
 
-3. **Personal Access Token for release-please**: create a fine-grained PAT
+2. **Personal Access Token for release-please**: create a fine-grained PAT
    ([generate here](https://github.com/settings/personal-access-tokens/new))
    scoped to this repo with `Contents: read+write`, `Pull requests: read+write`,
-   `Workflows: read+write`. Add as repository secret `RELEASE_PLEASE_TOKEN`.
-   (Required so the GitHub Release created by release-please triggers the
-   `publish.yml` workflow — events from the default `GITHUB_TOKEN` do not
-   trigger other workflows.)
+   `Workflows: read+write`. Add it as repository secret `RELEASE_PLEASE_TOKEN`.
+   Events from the default `GITHUB_TOKEN` do not trigger other workflows, so
+   without it the release would not start `publish.yml`, `docker-publish.yml`
+   or `docs.yml`.
 
-4. **Install the Claude Code GitHub App** at
-   [github.com/apps/claude](https://github.com/apps/claude) and grant access to
-   this repo. Add `ANTHROPIC_API_KEY` repository secret.
-
-5. **Configure Trusted Publishers** on
-   [PyPI](https://docs.pypi.org/trusted-publishers/) and
-   [TestPyPI](https://docs.pypi.org/trusted-publishers/) for your repo. Use
-   "pending publisher" if the project doesn't exist yet. Point each to:
+3. **Trusted Publishers** on [PyPI](https://docs.pypi.org/trusted-publishers/)
+   and [TestPyPI](https://test.pypi.org/manage/account/publishing/). Use a
+   "pending publisher" while the project does not exist yet. Point each to:
+   - Repository: your `owner/repo`
    - Workflow name: `publish.yml`
-   - Environment name: `pypi` (production) and `testpypi` respectively
+   - Environment name: `pypi` and `testpypi` respectively
 
-6. **Create GitHub Environments** `testpypi` and `pypi` under Settings →
-   Environments. For each, under **Deployment branches and tags**:
+   If you rename the GitHub repository later, update both entries, or
+   publishing fails.
+
+4. **Environments** `testpypi` and `pypi` under Settings → Environments. For
+   each, under **Deployment branches and tags**:
    - Select "Selected branches and tags"
    - Add a **branch** rule: `main`
-   - Add a **tag** rule (toggle ref type to "Tag" in the modal): use the tag
-     pattern that release-please produces — by default
-     `<package-name>-v*` (e.g. `test-python-package-release-v*`)
+   - Add a **tag** rule (toggle ref type to "Tag" in the modal) with the tag
+     pattern release-please produces: `<package-name>-v*`
+     (e.g. `test-python-package-release-v*`)
+
+   Optional production gate: add yourself as a **Required reviewer** on `pypi`
+   (free on public repositories), so every PyPI release waits for approval.
+
+5. **Docker Hub**: Settings → Secrets and variables → Actions:
+   - Variable `DOCKERHUB_USERNAME`: your Docker Hub username
+   - Secret `DOCKERHUB_TOKEN`: a
+     [personal access token](https://app.docker.com/settings/personal-access-tokens)
+     with Read & Write scope
+
+6. **GitHub Pages**: Settings → Pages → Source: **GitHub Actions**. Then in
+   Settings → Environments → `github-pages` (created automatically) add a
+   **tag** deployment rule `test-python-package-release-v*` next to `main`: the
+   deploy job runs on the release tag, which is rejected otherwise.
 
 7. **Branch protection ruleset** for `main`: Settings → Rules → Rulesets →
-   New branch ruleset (this repo uses one named `main-protection`):
+   New branch ruleset:
    - **Enforcement status**: Active (a Disabled ruleset enforces nothing)
    - **Target branches**: Include default branch (`main`)
    - **Restrict deletions** and **Block force pushes**
    - **Require a pull request before merging** (required approvals can stay
      at 0 for a solo project)
    - **Require status checks to pass**, then Add checks: `lint`,
-     `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)`, `commitlint`, `docs`,
-     `build-package`, `build-docker`.
-     A check appears in the search only after it has run at least once in
-     the repo. "Require branches to be up to date" is optional and stricter.
-   - Release PRs from release-please run the same checks (they are created
-     with `RELEASE_PLEASE_TOKEN`), so they merge like any other PR. Add
-     yourself to the bypass list only if you need an emergency override.
+     `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)`, `commitlint`,
+     `docs`, `build-package`, `build-docker`. A check appears in the search
+     only after it has run once, so open a first PR before this step.
+   - Release PRs from release-please run the same checks, so they merge like
+     any other PR.
 
-8. **GitHub Pages**: Settings → Pages → Source: **GitHub Actions**. Then in
-   Settings → Environments → `github-pages` (created automatically) add a
-   **tag** deployment rule `test-python-package-release-v*` next to `main`:
-   the deploy job runs on the release tag, which is rejected otherwise.
-
-9. **(Optional) Production gate** for PyPI publishing — on Pro/Team/Enterprise
-   plans only: add a Required reviewer on the `pypi` environment to require
-   manual approval before production publish.
+8. **(Optional) Claude review**: install the
+   [Claude GitHub App](https://github.com/apps/claude) on the repository and
+   add an `ANTHROPIC_API_KEY` secret. Comment `@claude` on a PR to get a
+   review. Without it, `claude-review.yml` simply does nothing.
