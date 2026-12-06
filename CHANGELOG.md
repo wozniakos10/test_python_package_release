@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.7.0...test-python-package-release-v0.8.0) (2026-12-06)
+
+
+### Features
+
+* **scripts:** add template init script ([9a85652](https://github.com/wozniakos10/test_python_package_release/commit/9a856526a256af05afd1ff537a3f6e8ea68b769a))
+
+
+### Documentation
+
+* **readme:** document template init and service setup ([7d140bd](https://github.com/wozniakos10/test_python_package_release/commit/7d140bde45c16bc3434a61d6172e7d328ad4b29c))
+
 ## [0.7.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.6.0...test-python-package-release-v0.7.0) (2026-12-06)
 
 
