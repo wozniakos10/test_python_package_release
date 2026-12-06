@@ -15,4 +15,4 @@ RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl
 RUN useradd --create-home appuser
 USER appuser
 
-CMD ["python", "-c", "import test_python_package_release as p; print(f'test-python-package-release {p.__version__}'); print('2 + 3 =', p.add(2, 3))"]
+CMD ["python", "-c", "import test_python_package_release as p; print(p.__name__, p.__version__)"]
