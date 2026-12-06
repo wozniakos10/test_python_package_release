@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.8.0...test-python-package-release-v0.8.1) (2026-12-06)
+
+
+### Documentation
+
+* add AGENTS.md with repo conventions for agents ([56fa81b](https://github.com/wozniakos10/test_python_package_release/commit/56fa81b236e83d6b6a4bab66f5fc323d176faaf7))
+* add AGENTS.md with repo conventions for agents ([76583dd](https://github.com/wozniakos10/test_python_package_release/commit/76583dd217faca507b3497725e4e2bac796a5872))
+
 ## [0.8.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.7.0...test-python-package-release-v0.8.0) (2026-12-06)
 
 
