@@ -24,3 +24,6 @@ htmlcov/
 
 # Documentation build output
 site/
+
+# Editor settings
+.vscode/
