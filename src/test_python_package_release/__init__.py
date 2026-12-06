@@ -1,4 +1,4 @@
-"""Test Python package release — template library."""
+"""Template library demonstrating Python package release CI/CD."""
 
 __version__ = "0.5.0"  # managed by release-please
 
