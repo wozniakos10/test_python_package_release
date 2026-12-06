@@ -21,3 +21,6 @@ build/
 .ty_cache/
 .coverage
 htmlcov/
+
+# Documentation build output
+site/
