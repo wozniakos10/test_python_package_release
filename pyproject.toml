@@ -4,13 +4,14 @@ version = "0.6.0"
 description = "Template library demonstrating Python package release CI/CD"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Dawid Wozniak", email = "wozniakos10@gmail.com" }]
 classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
 
@@ -21,7 +22,7 @@ Repository = "https://github.com/wozniakos10/test_python_package_release"
 Changelog = "https://github.com/wozniakos10/test_python_package_release/blob/main/CHANGELOG.md"
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -42,6 +43,13 @@ docs = [
     "zensical>=0.1.5",
 ]
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/",
+    "tests/",
+    "CHANGELOG.md",
+]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
@@ -59,8 +67,11 @@ convention = "google"
 testpaths = ["tests", "src"]
 addopts = "-ra --strict-markers --doctest-modules --import-mode=importlib --cov=test_python_package_release --cov-report=term-missing --cov-fail-under=70"
 
+[tool.coverage.run]
+branch = true
+
 [tool.tox]
-env_list = ["py311", "py312", "py313", "lint", "type"]
+env_list = ["py311", "py312", "py313", "py314", "lint", "type"]
 requires = ["tox>=4.21", "tox-uv>=1.16"]
 
 [tool.tox.env_run_base]

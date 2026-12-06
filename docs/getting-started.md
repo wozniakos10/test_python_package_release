@@ -3,7 +3,7 @@
 ## Installation
 
 The package is published on [PyPI](https://pypi.org/p/test-python-package-release)
-and supports Python 3.11, 3.12 and 3.13.
+and supports Python 3.11 to 3.14.
 
 === "uv"
 
