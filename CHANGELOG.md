@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.6.0...test-python-package-release-v0.7.0) (2026-12-06)
+
+
+### Features
+
+* ship py.typed marker for type checkers ([47212a9](https://github.com/wozniakos10/test_python_package_release/commit/47212a9a3f36a411a5eedeb2654718f69d10c1ca))
+* support Python 3.14 ([a3b2d55](https://github.com/wozniakos10/test_python_package_release/commit/a3b2d552d3a910cd5a9ecb4c413c17df7df50093))
+
 ## [0.6.0](https://github.com/wozniakos10/test_python_package_release/compare/test-python-package-release-v0.5.0...test-python-package-release-v0.6.0) (2026-12-06)
 
 
