@@ -1,6 +1,6 @@
 """Template library demonstrating Python package release CI/CD."""
 
-__version__ = "0.5.0"  # managed by release-please
+__version__ = "0.6.0"  # managed by release-please
 
 from test_python_package_release.calculator import (
     add,
