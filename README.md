@@ -34,7 +34,7 @@ configured in `pyproject.toml` (no scattered config files).
 | [**ruff**](https://docs.astral.sh/ruff/) | Linter + formatter (replaces flake8, isort, black, pyupgrade). | pre-commit + CI lint job |
 | [**ty**](https://github.com/astral-sh/ty) | Static type checker by Astral (faster mypy alternative). | CI lint job + `tox -e type` |
 | [**pytest**](https://docs.pytest.org/) | Test runner. | Local + CI test matrix |
-| [**pytest-cov**](https://pytest-cov.readthedocs.io/) | Coverage reporting via `coverage.py`. | On-demand (`pytest --cov`) |
+| [**pytest-cov**](https://pytest-cov.readthedocs.io/) | Coverage reporting via `coverage.py`; enforces a minimum of 70% (`--cov-fail-under=70`). | Every `pytest` run (local + CI) |
 | [**tox**](https://tox.wiki/) + [**tox-uv**](https://github.com/tox-dev/tox-uv) | Isolated test environments per Python version (3.11, 3.12, 3.13) backed by uv for speed. | Local + CI test matrix |
 | [**pre-commit**](https://pre-commit.com/) | Git hook framework — runs ruff and conventional-commit checks before every commit. | Local |
 | [**conventional-pre-commit**](https://github.com/compilerla/conventional-pre-commit) | Pure-Python validator for [Conventional Commits](https://www.conventionalcommits.org/) commit messages. | pre-commit (commit-msg stage) |
@@ -85,6 +85,33 @@ Examples:
 
 Enforced locally by `conventional-pre-commit` (commit-msg hook) and in CI by
 `commitlint`.
+
+## Quality gates
+
+Nothing lands on `main` without passing CI. A GitHub ruleset
+(`main-protection`, see [setup step 7](#first-time-setup-after-cloning-the-template))
+requires a PR and these status checks to be green before merging:
+
+| Check | What it enforces |
+|---|---|
+| `lint` | `ruff check`, `ruff format --check`, `ty check src` |
+| `test (3.11)`, `test (3.12)`, `test (3.13)` | All tests pass **and** total coverage is at least 70% |
+| `commitlint` | Every commit in the PR follows Conventional Commits |
+
+### Test coverage
+
+Coverage is measured on every `pytest` run: the flags live in
+`[tool.pytest.ini_options].addopts` in `pyproject.toml`. If total coverage
+drops below 70%, pytest exits with an error even when all tests pass, which
+fails the `test` jobs and blocks the merge.
+
+```bash
+uv run pytest                        # tests + coverage table with missing lines
+uv run pytest --cov-report=html      # HTML report, then: open htmlcov/index.html
+uv run pytest --no-cov               # quick run without coverage
+```
+
+To change the threshold, edit `--cov-fail-under` in `pyproject.toml`.
 
 ## Release flow
 
@@ -163,12 +190,20 @@ Required repo configuration (Settings → Secrets and variables → Actions):
      pattern that release-please produces — by default
      `<package-name>-v*` (e.g. `test-python-package-release-v*`)
 
-7. **(Optional) Branch protection ruleset** for `main`:
-   - Require a PR before merging
-   - Require status checks: `lint`, `test (3.11)`, `test (3.12)`,
-     `test (3.13)`, `commitlint`
-   - Block force pushes, restrict deletions
-   - Add yourself to the bypass list so you can merge release-please PRs
+7. **Branch protection ruleset** for `main`: Settings → Rules → Rulesets →
+   New branch ruleset (this repo uses one named `main-protection`):
+   - **Enforcement status**: Active (a Disabled ruleset enforces nothing)
+   - **Target branches**: Include default branch (`main`)
+   - **Restrict deletions** and **Block force pushes**
+   - **Require a pull request before merging** (required approvals can stay
+     at 0 for a solo project)
+   - **Require status checks to pass**, then Add checks: `lint`,
+     `test (3.11)`, `test (3.12)`, `test (3.13)`, `commitlint`.
+     A check appears in the search only after it has run at least once in
+     the repo. "Require branches to be up to date" is optional and stricter.
+   - Release PRs from release-please run the same checks (they are created
+     with `RELEASE_PLEASE_TOKEN`), so they merge like any other PR. Add
+     yourself to the bypass list only if you need an emergency override.
 
 8. **(Optional) Production gate** for PyPI publishing — on Pro/Team/Enterprise
    plans only: add a Required reviewer on the `pypi` environment to require
