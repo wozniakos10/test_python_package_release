@@ -40,7 +40,7 @@ configured in `pyproject.toml` (no scattered config files).
 | [**ty**](https://github.com/astral-sh/ty) | Static type checker by Astral (faster mypy alternative). | CI lint job + `tox -e type` |
 | [**pytest**](https://docs.pytest.org/) | Test runner; also runs the `>>>` examples in docstrings as doctests (`--doctest-modules`). | Local + CI test matrix |
 | [**pytest-cov**](https://pytest-cov.readthedocs.io/) | Coverage reporting via `coverage.py`; enforces a minimum of 70% (`--cov-fail-under=70`). | Every `pytest` run (local + CI) |
-| [**tox**](https://tox.wiki/) + [**tox-uv**](https://github.com/tox-dev/tox-uv) | Isolated test environments per Python version (3.11, 3.12, 3.13) backed by uv for speed. | Local + CI test matrix |
+| [**tox**](https://tox.wiki/) + [**tox-uv**](https://github.com/tox-dev/tox-uv) | Isolated test environments per Python version (3.11 to 3.14) backed by uv for speed. | Local + CI test matrix |
 | [**pre-commit**](https://pre-commit.com/) | Git hook framework — runs ruff and conventional-commit checks before every commit. | Local |
 | [**conventional-pre-commit**](https://github.com/compilerla/conventional-pre-commit) | Pure-Python validator for [Conventional Commits](https://www.conventionalcommits.org/) commit messages. | pre-commit (commit-msg stage) |
 | [**commitlint**](https://commitlint.js.org/) | Node-based validator that re-checks every commit on a PR. | CI `commitlint` job |
@@ -59,7 +59,7 @@ uv sync --group dev
 # Install hooks (runs ruff and conventional commit-msg validation)
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 
-# Full test matrix (3.11, 3.12, 3.13) — tox spawns isolated uv envs per version
+# Full test matrix (3.11 to 3.14) — tox spawns isolated uv envs per version
 uv run tox
 
 # Single env (fastest iteration)
@@ -105,7 +105,7 @@ requires a PR and these status checks to be green before merging:
 | Check | What it enforces |
 |---|---|
 | `lint` | `ruff check` (including docstring rules), `ruff format --check`, `ty check src` |
-| `test (3.11)`, `test (3.12)`, `test (3.13)` | Unit tests and doctests pass **and** total coverage is at least 70% |
+| `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)` | Unit tests and doctests pass **and** total coverage is at least 70% |
 | `commitlint` | Every commit in the PR follows Conventional Commits |
 | `docs` | The documentation site builds in strict mode |
 
@@ -253,7 +253,7 @@ Required repo configuration (Settings → Secrets and variables → Actions):
    - **Require a pull request before merging** (required approvals can stay
      at 0 for a solo project)
    - **Require status checks to pass**, then Add checks: `lint`,
-     `test (3.11)`, `test (3.12)`, `test (3.13)`, `commitlint`, `docs`.
+     `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)`, `commitlint`, `docs`.
      A check appears in the search only after it has run at least once in
      the repo. "Require branches to be up to date" is optional and stricter.
    - Release PRs from release-please run the same checks (they are created

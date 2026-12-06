@@ -14,7 +14,7 @@ A pull request can be merged into `main` only when these CI checks are green:
 | Check | What it enforces |
 |---|---|
 | `lint` | `ruff check` (including docstring rules), `ruff format --check`, `ty check src` |
-| `test (3.11)`, `test (3.12)`, `test (3.13)` | Unit tests and doctests pass, total coverage is at least 70% |
+| `test (3.11)`, `test (3.12)`, `test (3.13)`, `test (3.14)` | Unit tests and doctests pass, total coverage is at least 70% |
 | `commitlint` | Every commit follows [Conventional Commits](https://www.conventionalcommits.org/) |
 | `docs` | The documentation builds in strict mode |
 

@@ -11,6 +11,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 dependencies = []
 
@@ -67,7 +68,7 @@ testpaths = ["tests", "src"]
 addopts = "-ra --strict-markers --doctest-modules --import-mode=importlib --cov=test_python_package_release --cov-report=term-missing --cov-fail-under=70"
 
 [tool.tox]
-env_list = ["py311", "py312", "py313", "lint", "type"]
+env_list = ["py311", "py312", "py313", "py314", "lint", "type"]
 requires = ["tox>=4.21", "tox-uv>=1.16"]
 
 [tool.tox.env_run_base]
