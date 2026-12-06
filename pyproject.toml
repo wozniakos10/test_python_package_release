@@ -14,6 +14,12 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/wozniakos10/test_python_package_release"
+Documentation = "https://wozniakos10.github.io/test_python_package_release/"
+Repository = "https://github.com/wozniakos10/test_python_package_release"
+Changelog = "https://github.com/wozniakos10/test_python_package_release/blob/main/CHANGELOG.md"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -31,17 +37,27 @@ dev = [
     "tox-uv>=1.16",
     "pre-commit>=4",
 ]
+docs = [
+    "mkdocstrings-python>=2.0.11",
+    "zensical>=0.1.5",
+]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-ra --strict-markers"
+testpaths = ["tests", "src"]
+addopts = "-ra --strict-markers --doctest-modules --import-mode=importlib --cov=test_python_package_release --cov-report=term-missing --cov-fail-under=70"
 
 [tool.tox]
 env_list = ["py311", "py312", "py313", "lint", "type"]

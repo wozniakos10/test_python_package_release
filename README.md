@@ -3,6 +3,8 @@
 Template repository demonstrating a complete CI/CD pipeline for Python packages
 published to PyPI.
 
+**Documentation:** https://wozniakos10.github.io/test_python_package_release/
+
 ## Quick start
 
 ```bash
@@ -14,9 +16,12 @@ uv run pytest
 
 ```
 .
-├── .github/workflows/   # CI, Claude review, release-please, publish
+├── .github/workflows/   # CI, Claude review, release-please, publish, docker, docs
 ├── src/                 # library code (src/ layout)
 ├── tests/               # pytest tests
+├── docs/                # documentation pages (Markdown)
+├── zensical.toml        # documentation site config
+├── Dockerfile
 ├── pyproject.toml       # single source of truth: build, deps, ruff, pytest, tox
 ├── .pre-commit-config.yaml
 ├── commitlint.config.cjs
@@ -31,14 +36,15 @@ configured in `pyproject.toml` (no scattered config files).
 | Tool | Purpose | Where it runs |
 |---|---|---|
 | [**uv**](https://docs.astral.sh/uv/) | Package manager, virtualenv handler, Python installer, build tool. Replaces `pip` + `venv` + `pip-tools` + `pyenv`. | Local + CI |
-| [**ruff**](https://docs.astral.sh/ruff/) | Linter + formatter (replaces flake8, isort, black, pyupgrade). | pre-commit + CI lint job |
+| [**ruff**](https://docs.astral.sh/ruff/) | Linter + formatter (replaces flake8, isort, black, pyupgrade). Also enforces Google-style docstrings on public code (`D` rules). | pre-commit + CI lint job |
 | [**ty**](https://github.com/astral-sh/ty) | Static type checker by Astral (faster mypy alternative). | CI lint job + `tox -e type` |
-| [**pytest**](https://docs.pytest.org/) | Test runner. | Local + CI test matrix |
-| [**pytest-cov**](https://pytest-cov.readthedocs.io/) | Coverage reporting via `coverage.py`. | On-demand (`pytest --cov`) |
+| [**pytest**](https://docs.pytest.org/) | Test runner; also runs the `>>>` examples in docstrings as doctests (`--doctest-modules`). | Local + CI test matrix |
+| [**pytest-cov**](https://pytest-cov.readthedocs.io/) | Coverage reporting via `coverage.py`; enforces a minimum of 70% (`--cov-fail-under=70`). | Every `pytest` run (local + CI) |
 | [**tox**](https://tox.wiki/) + [**tox-uv**](https://github.com/tox-dev/tox-uv) | Isolated test environments per Python version (3.11, 3.12, 3.13) backed by uv for speed. | Local + CI test matrix |
 | [**pre-commit**](https://pre-commit.com/) | Git hook framework — runs ruff and conventional-commit checks before every commit. | Local |
 | [**conventional-pre-commit**](https://github.com/compilerla/conventional-pre-commit) | Pure-Python validator for [Conventional Commits](https://www.conventionalcommits.org/) commit messages. | pre-commit (commit-msg stage) |
 | [**commitlint**](https://commitlint.js.org/) | Node-based validator that re-checks every commit on a PR. | CI `commitlint` job |
+| [**Zensical**](https://zensical.org/) + [**mkdocstrings**](https://mkdocstrings.github.io/python/) | Documentation site; the API Reference is generated from docstrings. | CI `docs` job, GitHub Pages on release |
 | [**hatchling**](https://hatch.pypa.io/) | PEP 517 build backend used by `uv build` to produce wheel/sdist. | Build / publish |
 | [**release-please**](https://github.com/googleapis/release-please) | Parses Conventional Commits → bumps version → updates CHANGELOG → tags releases. | CI on push to `main` |
 | [**claude-code-action**](https://github.com/anthropics/claude-code-action) | Claude reviews PRs on demand when you comment `@claude`. | CI on PR comment |
@@ -67,6 +73,10 @@ uv run ty check src
 # Build the distribution locally
 uv build
 
+# Documentation: live preview on http://localhost:8000, or strict build into site/
+uv run --group docs zensical serve
+uv run --group docs zensical build
+
 # Add a new dependency (auto-updates uv.lock — commit both files)
 uv add httpx
 uv add --group dev pytest-mock
@@ -86,10 +96,80 @@ Examples:
 Enforced locally by `conventional-pre-commit` (commit-msg hook) and in CI by
 `commitlint`.
 
+## Quality gates
+
+Nothing lands on `main` without passing CI. A GitHub ruleset
+(`main-protection`, see [setup step 7](#first-time-setup-after-cloning-the-template))
+requires a PR and these status checks to be green before merging:
+
+| Check | What it enforces |
+|---|---|
+| `lint` | `ruff check` (including docstring rules), `ruff format --check`, `ty check src` |
+| `test (3.11)`, `test (3.12)`, `test (3.13)` | Unit tests and doctests pass **and** total coverage is at least 70% |
+| `commitlint` | Every commit in the PR follows Conventional Commits |
+| `docs` | The documentation site builds in strict mode |
+
+### Test coverage
+
+Coverage is measured on every `pytest` run: the flags live in
+`[tool.pytest.ini_options].addopts` in `pyproject.toml`. If total coverage
+drops below 70%, pytest exits with an error even when all tests pass, which
+fails the `test` jobs and blocks the merge.
+
+```bash
+uv run pytest                        # tests + coverage table with missing lines
+uv run pytest --cov-report=html      # HTML report, then: open htmlcov/index.html
+uv run pytest --no-cov               # quick run without coverage
+```
+
+To change the threshold, edit `--cov-fail-under` in `pyproject.toml`.
+
+## Documentation
+
+The site at https://wozniakos10.github.io/test_python_package_release/ is
+built with [Zensical](https://zensical.org/) from two sources:
+
+- **Hand-written pages** in `docs/` (Markdown), listed in `nav` in
+  `zensical.toml`. `docs/superpowers/` holds internal design notes and is
+  excluded from the site.
+- **API Reference**, generated automatically: the `api-autonav` plugin creates
+  one page per module in `src/test_python_package_release/`, and
+  `mkdocstrings` renders each function's signature, type hints and
+  Google-style docstring. A new module or function shows up in the docs
+  without touching any docs file.
+
+Every public module and function needs a docstring (ruff `D` rules, Google
+convention). Examples written as `>>>` doctests are executed by pytest, so
+they cannot drift from the code:
+
+```python
+def divide(a: float, b: float) -> float:
+    """Divide one number by another.
+
+    Args:
+        a: Dividend.
+        b: Divisor.
+
+    Returns:
+        The quotient of ``a`` and ``b``.
+
+    Raises:
+        ZeroDivisionError: If ``b`` is zero.
+
+    Examples:
+        >>> divide(6, 3)
+        2.0
+    """
+```
+
+`docs.yml` builds the site in strict mode on every PR (the `docs` check) and
+deploys it to GitHub Pages when a release is published (or on manual run).
+
 ## Release flow
 
 ```
-PR opened ──▶ ci.yml (lint, ty, pytest matrix, commitlint)
+PR opened ──▶ ci.yml (lint, ty, pytest + doctests matrix, commitlint)
+         ──▶ docs.yml (strict docs build)
                 │
                 └─ optional: comment "@claude" ──▶ claude-review.yml
 
@@ -100,12 +180,14 @@ PR merged ──▶ main ──▶ release-please.yml
 
 Release PR merged ──▶ release-please tags + creates GitHub Release
                           │
-                          └─ publish.yml ──▶ uv build
-                                            ──▶ TestPyPI (OIDC)
-                                            ──▶ PyPI (OIDC, gated env)
+                          ├─ publish.yml ──▶ uv build
+                          │                 ──▶ TestPyPI (OIDC)
+                          │                 ──▶ PyPI (OIDC, gated env)
                           │
-                          └─ docker-publish.yml ──▶ Docker Hub
-                                                   (<version>, <major.minor>, sha-*)
+                          ├─ docker-publish.yml ──▶ Docker Hub
+                          │                        (<version>, <major.minor>, sha-*)
+                          │
+                          └─ docs.yml ──▶ GitHub Pages
 ```
 
 ## Docker image
@@ -163,13 +245,26 @@ Required repo configuration (Settings → Secrets and variables → Actions):
      pattern that release-please produces — by default
      `<package-name>-v*` (e.g. `test-python-package-release-v*`)
 
-7. **(Optional) Branch protection ruleset** for `main`:
-   - Require a PR before merging
-   - Require status checks: `lint`, `test (3.11)`, `test (3.12)`,
-     `test (3.13)`, `commitlint`
-   - Block force pushes, restrict deletions
-   - Add yourself to the bypass list so you can merge release-please PRs
+7. **Branch protection ruleset** for `main`: Settings → Rules → Rulesets →
+   New branch ruleset (this repo uses one named `main-protection`):
+   - **Enforcement status**: Active (a Disabled ruleset enforces nothing)
+   - **Target branches**: Include default branch (`main`)
+   - **Restrict deletions** and **Block force pushes**
+   - **Require a pull request before merging** (required approvals can stay
+     at 0 for a solo project)
+   - **Require status checks to pass**, then Add checks: `lint`,
+     `test (3.11)`, `test (3.12)`, `test (3.13)`, `commitlint`, `docs`.
+     A check appears in the search only after it has run at least once in
+     the repo. "Require branches to be up to date" is optional and stricter.
+   - Release PRs from release-please run the same checks (they are created
+     with `RELEASE_PLEASE_TOKEN`), so they merge like any other PR. Add
+     yourself to the bypass list only if you need an emergency override.
 
-8. **(Optional) Production gate** for PyPI publishing — on Pro/Team/Enterprise
+8. **GitHub Pages**: Settings → Pages → Source: **GitHub Actions**. Then in
+   Settings → Environments → `github-pages` (created automatically) add a
+   **tag** deployment rule `test-python-package-release-v*` next to `main`:
+   the deploy job runs on the release tag, which is rejected otherwise.
+
+9. **(Optional) Production gate** for PyPI publishing — on Pro/Team/Enterprise
    plans only: add a Required reviewer on the `pypi` environment to require
    manual approval before production publish.

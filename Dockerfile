@@ -7,7 +7,7 @@ RUN uv build --wheel --out-dir /dist
 
 FROM python:3.13-slim
 
-LABEL org.opencontainers.image.source="https://github.com/wozniakos10/test-python-package-release"
+LABEL org.opencontainers.image.source="https://github.com/wozniakos10/test_python_package_release"
 
 COPY --from=builder /dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl
